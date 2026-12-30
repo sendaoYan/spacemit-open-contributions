@@ -23,7 +23,7 @@
 
 输入、关键设置和命令或脚本链接：
 
-- 代码：`spacemit-com/spine-kernel`，分支 `perf/reduce-max-nc-tail-opt`（见仓库内 `git diff main`）。
+- 代码：`spacemit-com/spine-kernel`，分支 `perf/reduce-max-nc-tail-opt`（见仓库内 `git diff main`）。上游代码 PR：https://github.com/spacemit-com/spine-kernel/pull/12
 - 关键设置：单线程；FP32；scalar 与 RVV 使用同一份输入；`-O2` 且关闭自动向量化（`-fno-vectorize -fno-slp-vectorize`），保证 scalar 参考实现不被编译器向量化。
 - 正确性与计时使用随报告提交的自包含脚本 `reduce_max_bench.cc`，直接编译与仓库一致的 `_spe_reduce_f32_f32_max`（原版/优化版）与 scalar 参考，避免依赖整库构建。构建与运行：
 
