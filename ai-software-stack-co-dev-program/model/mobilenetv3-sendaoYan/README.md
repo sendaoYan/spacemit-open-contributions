@@ -12,7 +12,7 @@
 | 系统 | Deepin 25（beige），Linux 6.6.63+ riscv64，glibc 2.38 |
 | SpacemiT-EP | `spacemit-ort.riscv64.2.1.0-a4`（内置 ONNX Runtime 1.31.1 + SpacemiT-EP 2.1.0-a4） |
 | SpeRT | `spine-runtime 0.7.6`（`libspert.so.1`） |
-| 模型 | MobileNetV3-Large（fp16 ONNX，SpacemiT 官方 model zoo：`mobilenet_v3_large.fp16.onnx`，约 11 MB） |
+| 模型 | MobileNetV3-Large（fp16 ONNX）：https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_large.fp16.onnx （约 11 MB，md5 `eb86e3283c41f64f25581aae20460998`） |
 
 ## 本次贡献 / Contribution
 
