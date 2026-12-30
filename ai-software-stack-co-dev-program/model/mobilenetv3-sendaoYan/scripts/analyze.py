@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Compare two fp32 npy outputs in detail (pure stdlib)."""
+import os
 import struct
 import sys
-sys.path.insert(0, "/home/deepin/spacemit-task")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from npy_tool import read_npy
 
 
