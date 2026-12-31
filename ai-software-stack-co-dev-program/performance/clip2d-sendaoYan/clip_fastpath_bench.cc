@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <random>
 #include <vector>
 
@@ -28,13 +29,15 @@ static inline void clip_row_orig(const float *in, float *out, int64_t cols, floa
     }
 }
 
-// Modified: scalar fast path for tiny rows (cols <= 2).
+// Modified: FP32 scalar fast path for tiny rows (cols <= 2). fmax/fmin + NaN
+// restore keep the same signed-zero and NaN semantics as the vector path.
 static inline void clip_row_opt(const float *in, float *out, int64_t cols, float lo, float hi) {
     if (cols <= 2) {
         for (int64_t col = 0; col < cols; ++col) {
             const float x = in[col];
-            float       v = x < lo ? lo : x;
-            v             = v > hi ? hi : v;
+            float       v = std::fmax(x, lo);
+            v             = std::fmin(v, hi);
+            if (std::isnan(x)) v = x;
             out[col]      = v;
         }
         return;
@@ -106,6 +109,43 @@ int main() {
             }
         }
         sink += a[0] + b[0] + s[0];
+        ++checked;
+    }
+    // Signed-zero: the FP32 fast path must match the vector path bit-for-bit.
+    {
+        const float lo = 0.0f, hi = 1.0f;  // +0.0 lower bound
+        for (int64_t cols : { 1, 2, 3 }) {
+            std::vector<float> in(cols, -0.0f), a(cols), b(cols);
+            clip_row_orig(in.data(), a.data(), cols, lo, hi);
+            clip_row_opt(in.data(), b.data(), cols, lo, hi);
+            for (int64_t i = 0; i < cols; ++i) {
+                if (std::memcmp(&a[i], &b[i], sizeof(float)) != 0) {
+                    if (bad < 20)
+                        printf("SIGNED-ZERO MISMATCH cols=%lld i=%lld orig=%a opt=%a\n", (long long)cols, (long long)i, a[i], b[i]);
+                    ++bad;
+                }
+            }
+        }
+        ++checked;
+    }
+    // Three clamp cases: below lower, inside range, above upper (cols 1/2/3).
+    {
+        for (int64_t cols : { 1, 2, 3 }) {
+            std::vector<float> in(cols), a(cols), b(cols), s(cols);
+            for (int64_t i = 0; i < cols; ++i) {
+                in[i] = (i % 3 == 0) ? -2.0f : (i % 3 == 1) ? 0.5f : 2.0f;
+            }
+            clip_row_orig(in.data(), a.data(), cols, -1.0f, 1.0f);
+            clip_row_opt(in.data(), b.data(), cols, -1.0f, 1.0f);
+            clip_row_scalar(in.data(), s.data(), cols, -1.0f, 1.0f);
+            for (int64_t i = 0; i < cols; ++i) {
+                if (!same(a[i], b[i]) || !same(a[i], s[i])) {
+                    if (bad < 20)
+                        printf("CASE MISMATCH cols=%lld i=%lld orig=%g opt=%g scalar=%g\n", (long long)cols, (long long)i, a[i], b[i], s[i]);
+                    ++bad;
+                }
+            }
+        }
         ++checked;
     }
     printf("CORRECTNESS: checked %d shapes, %d mismatches\n", checked, bad);
