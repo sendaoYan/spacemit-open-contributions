@@ -21,7 +21,7 @@
 
 ## 复现方法 / Reproduction
 
-- 代码：`spacemit-com/spine-kernel`，分支 `perf/clip2d`（`benchmarks/kernels/bench_clip_2d.cc` 为细粒度长度扫描基准）。上游代码 PR：见下方说明。
+- 代码：`spacemit-com/spine-kernel`，分支 `perf/clip2d`（`benchmarks/kernels/bench_clip_2d.cc` 为细粒度长度扫描基准）。上游代码 PR：https://github.com/spacemit-com/spine-kernel/pull/17
 - 正确性与计时使用随报告提交的自包含脚本 `clip_bench.cc`，直接编译与仓库一致的 RVV `ClipRow<float>`（e32m8）与 scalar 参考。构建与运行：
 
 ```bash
